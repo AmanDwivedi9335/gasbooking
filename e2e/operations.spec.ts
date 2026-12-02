@@ -29,6 +29,7 @@ test('customer booking moves through staff allocation and driver collection', as
   await expect(page.getByRole('table').getByRole('link').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('dashboard.png'), fullPage: true });
 
+  await page.getByRole('button', { name: 'Customers', exact: true }).click();
   await page.getByRole('link', { name: 'Customers', exact: true }).click();
   await page.getByRole('button', { name: 'Add customer' }).click();
   await page.getByLabel('Full name').fill('Playwright Customer');
@@ -38,6 +39,7 @@ test('customer booking moves through staff allocation and driver collection', as
   await page.getByLabel('PIN code').fill('411001');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByText('Playwright Customer', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Setup', exact: true }).click();
   await page.getByRole('link', { name: 'Branches', exact: true }).click();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Require a customer portal code at delivery').check();

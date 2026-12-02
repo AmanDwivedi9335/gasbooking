@@ -13,25 +13,30 @@ import { Records } from './records';
 import { Brand } from './brand';
 
 type Item = { route: string; label: string; icon: LucideIcon; permission?: string };
-const agency: { label: string; items: Item[] }[] = [
-  { label: 'Overview', items: [{ route: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, permission: 'dashboard:read' }] },
-  { label: 'Operations', items: [
+type MenuGroup = { label: string; hint?: string; icon?: LucideIcon; collapsible?: boolean; items: Item[] };
+const agency: MenuGroup[] = [
+  { label: 'Home', items: [{ route: 'dashboard', label: 'Home', icon: LayoutDashboard, permission: 'dashboard:read' }] },
+  { label: 'Daily work', hint: 'Bookings, deliveries & stock', icon: ClipboardList, collapsible: true, items: [
     { route: 'bookings', label: 'Bookings', icon: ClipboardList, permission: 'booking:read' },
-    { route: 'customers', label: 'Customers', icon: Users, permission: 'customer:read' },
-    { route: 'connections', label: 'Connections', icon: Gauge, permission: 'customer:read' },
-    { route: 'inventory', label: 'Inventory', icon: Package, permission: 'inventory:read' },
     { route: 'deliveries', label: 'Deliveries', icon: Truck, permission: 'delivery:assign' },
-    { route: 'products', label: 'Products & pricing', icon: Container, permission: 'catalog:read' },
+    { route: 'inventory', label: 'Cylinder stock', icon: Package, permission: 'inventory:read' },
   ] },
-  { label: 'Business', items: [
+  { label: 'Customers', hint: 'People & gas connections', icon: Users, collapsible: true, items: [
+    { route: 'customers', label: 'Customers', icon: Users, permission: 'customer:read' },
+    { route: 'connections', label: 'Gas connections', icon: Gauge, permission: 'customer:read' },
+  ] },
+  { label: 'Money', hint: 'Payments, bills & reports', icon: Wallet, collapsible: true, items: [
     { route: 'payments', label: 'Payments', icon: Wallet, permission: 'finance:read' },
-    { route: 'invoices', label: 'Invoices', icon: Receipt, permission: 'finance:read' },
-    { route: 'complaints', label: 'Support', icon: Headphones, permission: 'support:read' },
-    { route: 'communications/whatsapp', label: 'WhatsApp', icon: MessageCircle, permission: 'integration:manage' },
+    { route: 'invoices', label: 'Bills', icon: Receipt, permission: 'finance:read' },
     { route: 'reports', label: 'Reports', icon: BarChart3, permission: 'reports:read' },
   ] },
-  { label: 'Administration', items: [
-    { route: 'staff', label: 'Staff', icon: ShieldCheck, permission: 'staff:manage' },
+  { label: 'Help', hint: 'Complaints & messages', icon: Headphones, collapsible: true, items: [
+    { route: 'complaints', label: 'Complaints', icon: Headphones, permission: 'support:read' },
+    { route: 'communications/whatsapp', label: 'WhatsApp', icon: MessageCircle, permission: 'integration:manage' },
+  ] },
+  { label: 'Setup', hint: 'Products, team & branches', icon: Settings2, collapsible: true, items: [
+    { route: 'products', label: 'Products & prices', icon: Container, permission: 'catalog:read' },
+    { route: 'staff', label: 'Team', icon: ShieldCheck, permission: 'staff:manage' },
     { route: 'branches', label: 'Branches', icon: Building2, permission: 'staff:manage' },
     { route: 'settings', label: 'Settings', icon: Settings2, permission: 'integration:manage' },
   ] },
@@ -53,6 +58,48 @@ const delivery = [{ label: 'My route', items: [
 const useNavigation = create<{ compact: boolean; mobile: boolean; toggle: () => void; open: (mobile: boolean) => void }>(set => ({
   compact: false, mobile: false, toggle: () => set(state => ({ compact: !state.compact })), open: mobile => set({ mobile }),
 }));
+
+function SidebarMenu({ groups, permissions, root, section, onNavigate, expandSidebar }: {
+  groups: MenuGroup[]; permissions: string[]; root: string; section: string;
+  onNavigate: () => void; expandSidebar: () => boolean;
+}) {
+  const visible = groups.map(group => ({ ...group,
+    items: group.items.filter(item => !item.permission || permissions.includes(item.permission)),
+  })).filter(group => group.items.length);
+  const [expanded, setExpanded] = useState<string | null>(() =>
+    visible.find(group => group.collapsible && group.items.some(item => item.route.split('/')[0] === section))?.label
+      ?? visible.find(group => group.collapsible)?.label ?? null);
+  const toggleGroup = (label: string) => {
+    const expandingSidebar = expandSidebar();
+    setExpanded(current => expandingSidebar || current !== label ? label : null);
+  };
+  const links = (items: Item[]) => items.map(({ route, label, icon: Icon }) =>
+    <Link key={route} href={root + route} onClick={onNavigate} title={label}
+      aria-label={label} aria-current={route.split('/')[0] === section ? 'page' : undefined}>
+      <Icon size={20} strokeWidth={1.8} aria-hidden="true"/><span className="nav-label">{label}</span>
+    </Link>);
+  return <nav className="sidebar-menu" aria-label="Workspace">{visible.map(group => {
+    if (!group.collapsible) return <div className="nav-group nav-direct" key={group.label}>
+      {group.label !== 'Home' && <p className="nav-label">{group.label}</p>}{links(group.items)}
+    </div>;
+    const Icon = group.icon!;
+    const isOpen = expanded === group.label;
+    const containsCurrent = group.items.some(item => item.route.split('/')[0] === section);
+    const id = 'menu-' + group.label.toLowerCase().replaceAll(' ', '-');
+    return <div className={'nav-group nav-section' + (containsCurrent ? ' contains-current' : '')} key={group.label}>
+      <button className="nav-section-heading" type="button" aria-label={group.label}
+        aria-describedby={id + '-hint'} aria-expanded={isOpen}
+        aria-controls={id} title={group.label + ' — ' + group.hint} onClick={() => toggleGroup(group.label)} onKeyDown={event => {
+          if (event.key === ' ') { event.preventDefault(); toggleGroup(group.label); }
+        }}>
+        <span className="nav-section-icon"><Icon size={21} strokeWidth={1.8} aria-hidden="true"/></span>
+        <span className="nav-label nav-section-copy"><strong>{group.label}</strong><small id={id + '-hint'}>{group.hint}</small></span>
+        <ChevronDown className="nav-section-chevron nav-label" size={16} aria-hidden="true"/>
+      </button>
+      <div id={id} hidden={!isOpen} className="nav-section-links">{isOpen && links(group.items)}</div>
+    </div>;
+  })}</nav>;
+}
 
 export function Console(props: Omit<Scope, 'branch'>) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: false } } }));
@@ -77,13 +124,12 @@ function Shell({ profile, mode, section, detail, sub }: Omit<Scope, 'branch'>) {
       <Link className="brand" aria-label="NavKiran Enterprises home" href={root + 'dashboard'} onClick={() => navigation.open(false)}><Brand/></Link>
       <div className="agency-card"><span className="agency-icon"><Building2 size={17}/></span><div className="nav-label"><strong>{profile.agency}</strong>
         <small>{mode === 'portal' ? 'Customer portal' : mode === 'delivery' ? 'Delivery portal' : 'Agency workspace'}</small></div></div>
-      <nav aria-label="Workspace">{groups.map(group => {
-        const items = group.items.filter(item => !('permission' in item) || profile.permissions.includes(item.permission as string));
-        return items.length ? <div className="nav-group" key={group.label}><p className="nav-label">{group.label}</p>
-          {items.map(({ route, label, icon: Icon }) => <Link key={route} href={root + route}
-            onClick={() => navigation.open(false)} title={label} aria-current={route.split('/')[0] === section ? 'page' : undefined}>
-            <Icon size={18} strokeWidth={1.8}/><span className="nav-label">{label}</span></Link>)}</div> : null;
-      })}</nav>
+      <SidebarMenu key={root + section} groups={groups} permissions={profile.permissions} root={root} section={section}
+        onNavigate={() => navigation.open(false)} expandSidebar={() => {
+          const expand = navigation.compact && window.matchMedia('(min-width: 851px)').matches;
+          if (expand) navigation.toggle();
+          return expand;
+        }}/>
       <div className="sidebar-footer"><span className="avatar">{initials}</span><div className="nav-label"><strong>{profile.name}</strong><small>{profile.roleName}</small></div></div>
     </aside>
     <div className="shell-body">

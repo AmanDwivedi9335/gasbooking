@@ -70,6 +70,43 @@ button, a, input, select, textarea {
   box-shadow: 0 0 12px #ffc95770;
 }
 .nav-group a[aria-current=page] svg { color: #ffd075; }
+.sidebar { overflow: hidden; }
+.sidebar > .brand, .sidebar > .agency-card, .sidebar-footer { flex-shrink: 0; }
+.sidebar .brand-logo { height: 88px; }
+.sidebar-menu {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  margin: 0 -5px; padding: 0 5px 12px;
+  scrollbar-width: thin; scrollbar-color: #42648f transparent;
+}
+.sidebar-menu .nav-group { margin: 0 0 6px; }
+.sidebar-menu .nav-direct { margin-bottom: 12px; }
+.sidebar-menu .nav-group a { min-height: 44px; font-size: 13px; gap: 10px; }
+.nav-section-heading {
+  width: 100%; min-height: 57px; border: 1px solid transparent; border-radius: 11px;
+  padding: 8px 9px; display: flex; align-items: center; gap: 9px; text-align: left;
+  background: transparent; color: #d5e2f5;
+}
+.nav-section-heading:hover { background: #ffffff0b; border-color: #ffffff12; }
+.nav-section-heading[aria-expanded=true] { background: #ffffff08; }
+.nav-section-icon { display: grid; place-items: center; flex: none; width: 30px; height: 34px; color: #aac4e7; }
+.nav-section-copy { flex: 1; min-width: 0; }
+.nav-section-copy strong { display: block; font-size: 13px; font-weight: 650; }
+.nav-section-copy small { display: block; font-size: 10px; line-height: 1.5; margin-top: 2px; color: #a4bbda; white-space: normal; }
+.nav-section-chevron { flex: none; color: #9fb9dc; transition: transform .2s; }
+.nav-section-heading[aria-expanded=true] .nav-section-chevron { transform: rotate(180deg); }
+.contains-current .nav-section-icon { color: #ffd075; }
+.contains-current .nav-section-copy strong { color: #fff; }
+.nav-section-links { margin: 5px 0 9px 23px; border-left: 1px solid #749ace3b; padding-left: 9px; }
+.nav-section-links[hidden] { display: none; }
+.nav-section-links a + a { margin-top: 3px; }
+.nav-section-links a { padding-inline: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-section-links:not([hidden]) { animation: navkiran-enter .18s ease both; }
+}
+@media (min-width: 851px) {
+  .compact .nav-section-heading { justify-content: center; padding-inline: 0; }
+  .compact .nav-section-links { margin-left: 0; padding-left: 0; border-left: 0; }
+}
 .sidebar-footer { border-color: #ffffff1c; padding-top: 16px; }
 .avatar { color: #123d76; background: linear-gradient(135deg, #fff4d6, #ffd17a); border: 2px solid #ffffff40; }
 .compact .brand-identity { width: 44px; background: linear-gradient(145deg, #ffe5a8, #f4b134); border-radius: 13px; }
