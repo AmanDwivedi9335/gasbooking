@@ -13,12 +13,11 @@ Initialize database collections and indexes with `npm run db:init` before routin
 | BOOTSTRAP_OWNER_NAME | Administrator display name |
 | BOOTSTRAP_OWNER_EMAIL | Unique sign-in address |
 | BOOTSTRAP_OWNER_PASSWORD | Initial password, 14 characters minimum |
-| BOOTSTRAP_TOTP_BASE64 | Base64-encoded authenticator secret, at least 20 random bytes. Register the same secret in the authenticator with a 30-second period, six digits and SHA-1. |
 | BOOTSTRAP_EMERGENCY_PHONE | Optional authorized agency emergency number in international format |
 
 ## Release checks
 
-Check `GET /api/v1/health` for a writable replica-set primary. Verify staff MFA, customer and driver isolation, booking transactions and outbox recovery on staging with synthetic data. Run a backup restore to a separate database before the first release and record the recovery time. Configure database backups, private audit storage, worker dead-letter alerts and HTTPS termination.
+Check `GET /api/v1/health` for a writable replica-set primary. Verify email-and-password sign-in, rejection of incorrect passwords, customer and driver isolation, booking transactions and outbox recovery on staging with synthetic data. Run a backup restore to a separate database before the first release and record the recovery time. Configure database backups, private audit storage, worker dead-letter alerts and HTTPS termination.
 
 ## Current operational limits
 

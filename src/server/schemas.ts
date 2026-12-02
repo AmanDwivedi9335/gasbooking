@@ -14,7 +14,7 @@ export const address = z.object({ line: name, city: name, state: name.optional()
 export const login = z.object({
   identifier: z.string().trim().toLowerCase().pipe(z.union([z.literal('admin'), z.email()])).optional(),
   email: z.email().transform(value => value.toLowerCase()).optional(), password: z.string().min(1).max(256),
-  agency: uuid.optional(), otp: z.string().regex(/^\d{6}$/).optional(), workspace: z.enum(['app', 'portal', 'delivery']).optional(),
+  workspace: z.enum(['app', 'portal', 'delivery']).optional(),
 }).transform(({ identifier, email, ...rest }, ctx) => {
   const id = identifier ?? email;
   if (!id) {
@@ -51,7 +51,7 @@ export const complaint = z.object({ branchId: uuid, customerId: uuid.optional(),
 export const complaintUpdate = z.object({ status: z.enum(['IN_PROGRESS', 'RESOLVED', 'OPEN']), note: note.min(2) });
 export const staff = z.object({ branchId: uuid, name, email: z.email().transform(value => value.toLowerCase()),
   role: z.enum(Object.keys(roles) as [keyof typeof roles]), password: z.string().min(14).max(256),
-  customerId: uuid.optional(), mfaSecret: z.string().regex(/^[A-Z2-7]{16,128}$/).optional() });
+  customerId: uuid.optional() });
 export const integration = z.object({ enabled: z.boolean(), environment: z.enum(['SANDBOX', 'PRODUCTION']),
   apiBase: z.url().refine(value => new URL(value).protocol === 'https:' && !new URL(value).username && !new URL(value).password),
   account: name, sender: name, credential: z.string().min(8).max(4096).optional(), signingSecret: z.string().min(16).max(4096).optional(),

@@ -10,7 +10,7 @@ import { bookingDetail } from '../src/server/domain/queries';
 import { Balance, Booking, Customer, Invoice, Movement, Outbox, Proof, Reservation, Webhook } from '../src/server/models';
 import { acceptWebhook, processNotification, processWebhook, ProviderFailure, testConnection, type WinqulyContract } from '../src/server/integrations/winquly';
 import { Problem } from '../src/server/db';
-import { changeStock, requestReconciliation, reviewReconciliation, saveIntegration } from '../src/server/domain/operations';
+import { addStaff, changeStock, requestReconciliation, reviewReconciliation, saveIntegration } from '../src/server/domain/operations';
 
 let database: MongoMemoryReplSet;
 let seed: Awaited<ReturnType<typeof fixture>>;
@@ -20,6 +20,13 @@ before(async () => {
   seed = await fixture('test-password-long-001');
 });
 after(async () => { await mongoose.disconnect(); await database?.stop(); });
+
+test('privileged staff can be created with email and password alone', async () => {
+  const staff = await addStaff(seed.admin, { branchId: seed.branchId, name: 'Accounts colleague',
+    email: 'accounts-' + randomUUID() + '@cylinder.test', role: 'ACCOUNTS', password: 'staff-password-long-2026' });
+  assert.equal(staff.role, 'ACCOUNTS');
+  assert.equal(staff.name, 'Accounts colleague');
+});
 
 test('tenant-scoped booking lifecycle preserves inventory and finance under contention', async () => {
   const { agencyId, branchId, admin, driver, customerActor, first, second, warehouse, domestic } = seed;

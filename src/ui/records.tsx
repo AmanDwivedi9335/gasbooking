@@ -278,8 +278,7 @@ function RecordAction({ profile, branch, action, target, close }: Scope & { acti
       { key: 'status', label: 'Status', kind: 'select', options: choices(['OPEN', 'IN_PROGRESS', 'RESOLVED']) }, { key: 'note', label: 'Resolution or progress note', kind: 'textarea' }] },
     staff: { title: 'Add account', path: 'staff', fields: [b, { key: 'name', label: 'Full name' }, { key: 'email', label: 'Email', kind: 'email' },
       { key: 'role', label: 'Role', kind: 'select', options: choices(['BRANCH_MANAGER', 'OPERATOR', 'INVENTORY', 'SUPERVISOR', 'DRIVER', 'ACCOUNTS', 'CUSTOMER']) },
-      { key: 'password', label: 'Initial password (14+ characters)', kind: 'password' }, { ...customerField, label: 'Linked customer (customer accounts)', required: false },
-      { key: 'mfaSecret', label: 'Authenticator secret (base32)', kind: 'password', required: false }] },
+      { key: 'password', label: 'Initial password (14+ characters)', kind: 'password' }, { ...customerField, label: 'Linked customer (customer accounts)', required: false }] },
     retry: { title: 'Retry WhatsApp notification', path: 'communications/' + target?.id + '/retry', fields: [] },
     payment: { title: 'Record collection', path: 'payments', fields: [
       { key: 'amount', label: 'Amount (₹)', kind: 'money', min: 0.01, initial: (((target?.price as { total?: number })?.total ?? 0) - Number(target?.paid ?? 0)) / 100 },

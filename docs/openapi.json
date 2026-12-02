@@ -70,13 +70,6 @@
                   "password": {
                     "type": "string",
                     "format": "password"
-                  },
-                  "agency": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
-                  "otp": {
-                    "type": "string"
                   }
                 },
                 "required": [
@@ -2502,10 +2495,6 @@
                   "customerId": {
                     "type": "string",
                     "format": "uuid"
-                  },
-                  "mfaSecret": {
-                    "type": "string",
-                    "format": "password"
                   }
                 },
                 "required": [

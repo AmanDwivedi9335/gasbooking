@@ -1,14 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { totp } from '../src/server/auth';
 
 async function login(page: Page, path: string, email: string) {
   await page.goto(path);
-  await page.getByLabel('User ID or email').fill(email);
+  await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('browser-password-2026');
-  if (email === 'admin@cylinder.test') {
-    await page.getByRole('button', { name: 'Agency ID and authenticator options' }).click();
-    await page.getByLabel('Authenticator code').fill(totp(Buffer.from('playwright-auth-test'), Math.floor(Date.now() / 30_000)));
-  }
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 }
@@ -21,6 +16,26 @@ async function command(page: Page, action: string, fields?: () => Promise<void>)
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
+
+test('sign-in only asks for email and password and rejects an incorrect password', async ({ page }) => {
+  for (const path of ['/login', '/portal/login', '/delivery/login']) {
+    await page.goto(path);
+    await expect(page.locator('form input')).toHaveCount(2);
+    await expect(page.getByLabel('Email address')).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Agency ID and authenticator options' })).toHaveCount(0);
+  }
+  await page.goto('/login');
+  await page.getByLabel('Email address').fill('admin@cylinder.test');
+  await page.getByLabel('Password', { exact: true }).fill('incorrect-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'The user ID or password is incorrect.' })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.getByLabel('Password', { exact: true }).fill('browser-password-2026');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/dashboard$/);
+  await expect(page.getByRole('heading', { name: 'Operations dashboard' })).toBeVisible();
+});
 
 test('customer booking moves through staff allocation and driver collection', async ({ page, browser, baseURL }, info) => {
   await login(page, '/login', 'admin@cylinder.test');

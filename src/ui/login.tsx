@@ -8,16 +8,13 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from './api';
 import { Brand } from './brand';
 
-const schema = z.object({ identifier: z.string().trim().toLowerCase().refine(value => value === 'admin' || z.email().safeParse(value).success,
-  'Enter a user ID or email address.'), password: z.string().min(1, 'Enter your password.'),
-  otp: z.union([z.literal(''), z.string().regex(/^\d{6}$/, 'Enter the six-digit code.')]),
-  agency: z.union([z.literal(''), z.uuid('Enter the agency ID.')]) });
+const schema = z.object({ identifier: z.string().trim().toLowerCase().pipe(z.email('Enter your email address.')),
+  password: z.string().min(1, 'Enter your password.') });
 
 export function Login({ mode = 'app' }: { mode?: 'app' | 'portal' | 'delivery' }) {
   const [error, setError] = useState('');
-  const [advanced, setAdvanced] = useState(false);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(schema), defaultValues: { identifier: '', password: '', otp: '', agency: '' },
+    resolver: zodResolver(schema), defaultValues: { identifier: '', password: '' },
   });
   return <main className="login-shell">
     <aside className="login-aside">
@@ -39,16 +36,12 @@ export function Login({ mode = 'app' }: { mode?: 'app' | 'portal' | 'delivery' }
         <form onSubmit={handleSubmit(async values => {
           setError('');
           try {
-            const { role } = await api<{ role: string }>('auth/login', { identifier: values.identifier, workspace: mode, password: values.password,
-              otp: values.otp || undefined, agency: values.agency || undefined });
+            const { role } = await api<{ role: string }>('auth/login', { identifier: values.identifier, workspace: mode, password: values.password });
             window.location.assign(role === 'CUSTOMER' ? '/portal/dashboard' : role === 'DRIVER' ? '/delivery/dashboard' : '/app/dashboard');
-          } catch (failure) { setError((failure as Error).message); setAdvanced(true); }
+          } catch (failure) { setError((failure as Error).message); }
         })}>
-          <label>User ID or email<input autoComplete="username" autoCapitalize="none" spellCheck={false} {...register('identifier')}/><small className="field-error">{errors.identifier?.message}</small></label>
+          <label>Email address<input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="Enter your email address" {...register('identifier')}/><small className="field-error">{errors.identifier?.message}</small></label>
           <label>Password<input type="password" autoComplete="current-password" placeholder="Enter your password" {...register('password')}/><small className="field-error">{errors.password?.message}</small></label>
-          <button type="button" className="text-button login-options" onClick={() => setAdvanced(!advanced)} aria-expanded={advanced}>Agency ID and authenticator options</button>
-          {advanced && <><label>Agency ID <input {...register('agency')}/><small className="field-error">{errors.agency?.message}</small></label>
-            <label>Authenticator code<input autoComplete="one-time-code" inputMode="numeric" {...register('otp')}/><small className="field-error">{errors.otp?.message}</small></label></>}
           {error && <div role="alert" className="error">{error}</div>}
           <button type="submit" className="button primary login-submit" disabled={isSubmitting}>{isSubmitting ? 'Signing in…' : 'Sign in'} <ArrowRight size={17}/></button>
         </form>

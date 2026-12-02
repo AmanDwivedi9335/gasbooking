@@ -14,6 +14,7 @@ async function run() {
   process.env.CREDENTIAL_KEY = randomBytes(32).toString('base64');
   try {
     const demo = await fixture('browser-password-2026', true);
+    // Existing accounts with legacy MFA configuration must also accept password-only sign-in.
     await User.updateOne({ id: demo.admin.userId }, { $set: { mfaSecret: encrypt(Buffer.from('playwright-auth-test').toString('base64')) } });
     await mongoose.disconnect();
     const require = createRequire(import.meta.url);

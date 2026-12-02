@@ -211,25 +211,16 @@ export async function updateComplaint(actor: Actor, id: string, value: z.infer<t
   });
 }
 
-function decodeBase32(value: string) {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  const bits = [...value].map(char => alphabet.indexOf(char).toString(2).padStart(5, '0')).join('');
-  return Buffer.from((bits.match(/.{8}/g) ?? []).map(byte => parseInt(byte, 2))).toString('base64');
-}
-
 export async function addStaff(actor: Actor, value: z.infer<typeof S.staff>) {
   authorize(actor, 'staff:manage');
   const tenant = scope(actor, value.branchId);
   invariant(value.role !== 'OWNER', 403, 'OWNER_PROVISIONING', 'Owner accounts require separate provisioning.');
-  invariant(!['BRANCH_MANAGER', 'ACCOUNTS', 'INVENTORY', 'SUPERVISOR'].includes(value.role) || value.mfaSecret,
-    422, 'MFA_REQUIRED', 'Provision an authenticator secret for this role.');
   const password = await passwordHash(value.password);
-  const secret = value.mfaSecret ? encrypt(decodeBase32(value.mfaSecret)) : undefined;
   return transaction(async () => {
     if (value.role === 'CUSTOMER') {
       invariant(value.customerId && await M.Customer.exists({ ...tenant, id: value.customerId, active: true }), 404, 'CUSTOMER_NOT_FOUND', 'Select an active customer.');
     }
-    const user = await M.User.create({ name: value.name, email: value.email, passwordHash: password, mfaSecret: secret });
+    const user = await M.User.create({ name: value.name, email: value.email, passwordHash: password });
     const member = await M.Membership.create({ userId: user.id, agencyId: actor.agencyId, role: value.role,
       branchIds: [value.branchId], customerId: value.role === 'CUSTOMER' ? value.customerId : undefined });
     await record(actor, value.branchId, 'MEMBER_CREATED', member.id, { role: member.role, userId: user.id });
