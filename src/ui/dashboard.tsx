@@ -14,11 +14,11 @@ type DashboardData = { customers: number; connections: number; openInvoices: num
   stock: { id: string; name: string; available: number; lowStock: number; empty: number; reserved: number; inTransit: number }[] };
 
 const flow = [
-  { label: 'Pending validation', status: 'PENDING_VALIDATION', color: '#d8ab44' },
-  { label: 'Confirmed', status: 'CONFIRMED', color: '#56a48b' },
-  { label: 'Allocated', status: 'ALLOCATED', color: '#7497df' },
-  { label: 'Ready for dispatch', status: 'READY_FOR_DISPATCH', color: '#8276c1' },
-  { label: 'Out for delivery', status: 'OUT_FOR_DELIVERY', color: '#4b81d4' },
+  { label: 'Pending validation', status: 'PENDING_VALIDATION', color: '#e5a127' },
+  { label: 'Confirmed', status: 'CONFIRMED', color: '#72a2db' },
+  { label: 'Allocated', status: 'ALLOCATED', color: '#4284cf' },
+  { label: 'Ready for dispatch', status: 'READY_FOR_DISPATCH', color: '#286ab8' },
+  { label: 'Out for delivery', status: 'OUT_FOR_DELIVERY', color: '#174f9b' },
   { label: 'Delivered', status: 'DELIVERED', color: '#11866b' },
 ];
 
@@ -76,13 +76,13 @@ export function Dashboard({ profile, branch, section }: Scope) {
           <div className="chart" aria-label="Booking and delivery trend">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <AreaChart data={value.trend} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
-                <defs><linearGradient id="bookings" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1a9479" stopOpacity={0.21}/><stop offset="100%" stopColor="#1a9479" stopOpacity={0.025}/></linearGradient></defs>
+                <defs><linearGradient id="bookings" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1763bd" stopOpacity={0.2}/><stop offset="100%" stopColor="#1763bd" stopOpacity={0.015}/></linearGradient></defs>
                 <CartesianGrid vertical={false} stroke="#e5eaec" strokeDasharray="4 4"/>
                 <XAxis dataKey="date" tickFormatter={dateLabel} axisLine={false} tickLine={false} tick={{ fill: '#697786', fontSize: 11 }} minTickGap={26}/>
                 <YAxis allowDecimals={false} width={32} domain={[0, (max: number) => Math.max(max, 4)]} axisLine={false} tickLine={false} tick={{ fill: '#697786', fontSize: 11 }}/>
                 <Tooltip labelFormatter={label => dateLabel(String(label))}/>
-                <Area type="monotone" dataKey="bookings" name="Bookings" stroke="#11866b" strokeWidth={2.5} fill="url(#bookings)" isAnimationActive={false}/>
-                <Area type="monotone" dataKey="delivered" name="Delivered" stroke="#7895d3" strokeWidth={2} fill="transparent" isAnimationActive={false}/>
+                <Area type="monotone" dataKey="bookings" name="Bookings" stroke="#1763bd" strokeWidth={2.5} fill="url(#bookings)" isAnimationActive={false}/>
+                <Area type="monotone" dataKey="delivered" name="Delivered" stroke="#e5a127" strokeWidth={2} fill="transparent" isAnimationActive={false}/>
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -10,6 +10,7 @@ import type { Scope } from './types';
 import { Dashboard } from './dashboard';
 import { BookingWorkspace } from './bookings';
 import { Records } from './records';
+import { Brand } from './brand';
 
 type Item = { route: string; label: string; icon: LucideIcon; permission?: string };
 const agency: { label: string; items: Item[] }[] = [
@@ -73,8 +74,7 @@ function Shell({ profile, mode, section, detail, sub }: Omit<Scope, 'branch'>) {
   return <div className={'shell' + (navigation.compact ? ' compact' : '')}>
     {navigation.mobile && <button className="nav-scrim" aria-label="Close navigation" onClick={() => navigation.open(false)}/>}
     <aside className={'sidebar' + (navigation.mobile ? ' mobile-open' : '')}>
-      <Link className="brand" href={root + 'dashboard'} onClick={() => navigation.open(false)}><span className="brand-mark"><Flame size={21}/></span>
-        <span className="nav-label">Cylinder Ops<small>AGENCY MANAGEMENT</small></span></Link>
+      <Link className="brand" aria-label="NavKiran Enterprises home" href={root + 'dashboard'} onClick={() => navigation.open(false)}><Brand/></Link>
       <div className="agency-card"><span className="agency-icon"><Building2 size={17}/></span><div className="nav-label"><strong>{profile.agency}</strong>
         <small>{mode === 'portal' ? 'Customer portal' : mode === 'delivery' ? 'Delivery portal' : 'Agency workspace'}</small></div></div>
       <nav aria-label="Workspace">{groups.map(group => {

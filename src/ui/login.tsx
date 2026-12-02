@@ -1,11 +1,12 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Boxes, Flame, LockKeyhole, PackageCheck, Truck } from 'lucide-react';
+import { ArrowRight, Boxes, Sun, LockKeyhole, PackageCheck, Truck } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { api } from './api';
+import { Brand } from './brand';
 
 const schema = z.object({ identifier: z.string().trim().toLowerCase().refine(value => value === 'admin' || z.email().safeParse(value).success,
   'Enter a user ID or email address.'), password: z.string().min(1, 'Enter your password.'),
@@ -20,10 +21,11 @@ export function Login({ mode = 'app' }: { mode?: 'app' | 'portal' | 'delivery' }
   });
   return <main className="login-shell">
     <aside className="login-aside">
-      <div className="brand"><span className="brand-mark"><Flame size={22}/></span><span>Cylinder Ops<small>LPG AGENCY MANAGEMENT</small></span></div>
+      <div className="brand"><Brand/></div>
       <div className="login-intro">
-        <div className="login-emblem"><Flame size={46} strokeWidth={1.5}/></div>
-        <h1>LPG operations,<br/>in one place.</h1>
+        <div className="login-emblem"><Sun size={40} strokeWidth={1.5}/></div>
+        <span className="login-eyebrow">A brighter way to work</span>
+        <h1>Every delivery.<br/><span>A brighter day.</span></h1>
         <p>Manage cylinder bookings, inventory, deliveries and collections across your agency.</p>
         <div className="login-features"><span><PackageCheck size={17}/> Bookings</span><span><Boxes size={17}/> Inventory</span><span><Truck size={17}/> Deliveries</span></div>
       </div>
